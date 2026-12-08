@@ -19,7 +19,6 @@ from ..db.repository import (DBError, LogEntry, Repository, StoredFunction,
                              StoredRun)
 
 KINDS = ("compose", "primrec", "mu")
-THEMES = ("light", "dark")
 
 
 class UserError(Exception):
@@ -258,16 +257,6 @@ class AppService:
 
     def clear_logs(self) -> int:
         return self.repo.clear_logs()
-
-    def get_theme(self) -> str:
-        theme = self.repo.get_setting("theme", "light")
-        return theme if theme in THEMES else "light"
-
-    def set_theme(self, theme: str) -> None:
-        if theme not in THEMES:
-            raise UserError(f"неизвестная тема: {theme}")
-        self.repo.set_setting("theme", theme)
-
 
 def _registers(registers: dict[int, int]) -> str:
     if not registers:

@@ -604,23 +604,7 @@
     </item>
    </layout>
   </widget>
-  <widget class="QMenuBar" name="menubar">
-   <widget class="QMenu" name="menuView">
-    <property name="title">
-     <string>Вид</string>
-    </property>
-    <addaction name="actionDarkTheme" />
-   </widget>
-  </widget>
   <widget class="QStatusBar" name="statusbar" />
-  <action name="actionDarkTheme">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Тёмная тема</string>
-   </property>
-  </action>
  </widget>
  <resources />
  <connections />

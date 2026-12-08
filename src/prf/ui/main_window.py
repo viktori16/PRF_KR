@@ -53,7 +53,6 @@ class MainController:
         self.ui.tapeLabel.setTextFormat(Qt.TextFormat.RichText)
         self._build_animations()
         self._connect_signals()
-        self._apply_theme(self.service.get_theme())
         self.refresh_all()
 
     def show(self) -> None:
@@ -75,7 +74,6 @@ class MainController:
     def _connect_signals(self) -> None:
         ui = self.ui
         ui.tabs.currentChanged.connect(self._on_tab_changed)
-        ui.actionDarkTheme.toggled.connect(self._on_theme_toggled)
 
         ui.searchEdit.textChanged.connect(self.refresh_library)
         ui.tagCombo.currentIndexChanged.connect(self.refresh_library)
@@ -146,18 +144,6 @@ class MainController:
         if handler:
             handler()
 
-    def _on_theme_toggled(self, checked: bool) -> None:
-        theme = "dark" if checked else "light"
-        self.service.set_theme(theme)
-        self._apply_theme(theme)
-
-    def _apply_theme(self, theme: str) -> None:
-        css = (UI_DIR / "styles" / f"{theme}.qss").read_text(encoding="utf-8")
-        QApplication.instance().setStyleSheet(css)
-        self.ui.actionDarkTheme.blockSignals(True)
-        self.ui.actionDarkTheme.setChecked(theme == "dark")
-        self.ui.actionDarkTheme.blockSignals(False)
-
     # ---------------------------------------------------------------- библиотека
 
     def _selected_function_id(self) -> int | None:
@@ -206,9 +192,12 @@ class MainController:
             stored = self.service.get_function(function_id)
             function = stored.build()
             models = ", ".join(self.service.models_for(stored))
-            text = (f"{stored.description}\n\nФормула:\n{function.formula()}\n\n"
-                    f"Арность: {function.arity}\nМодели вычисления: {models}\n"
-                    f"Создана: {stored.created_at}")
+            text = (
+                f"{stored.description}\n\n"
+                f"Формула:\n{function.formula()}\n\n"
+                f"Арность: {function.arity}\n"
+                f"Модели вычисления: {models}"
+            )
         except Exception as exc:
             self._warn(str(exc))
             return

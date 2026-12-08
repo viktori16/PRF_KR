@@ -1,4 +1,4 @@
-"""Проверки интерфейса без запуска Qt: файл .ui, контроллер и стили."""
+"""Проверки интерфейса без запуска Qt: файл .ui и контроллер."""
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -8,7 +8,6 @@ import pytest
 UI_DIR = Path(__file__).resolve().parent.parent / "src" / "prf" / "ui"
 UI_FILE = UI_DIR / "main_window.ui"
 CONTROLLER = UI_DIR / "main_window.py"
-QSS_FILES = sorted((UI_DIR / "styles").glob("*.qss"))
 
 NON_WIDGET_ATTRIBUTES = {"show", "statusBar"}
 
@@ -39,13 +38,6 @@ def test_object_names_are_unique():
     assert not duplicates, duplicates
 
 
-def test_menu_actions_are_defined():
-    root = ui_tree()
-    actions = {a.get("name") for a in root.iter("action")}
-    used = {a.get("name") for a in root.iter("addaction")}
-    assert used and used <= actions
-
-
 def test_tabs_exist_in_order():
     root = ui_tree()
     tabs = next(w for w in root.iter("widget") if w.get("name") == "tabs")
@@ -72,22 +64,6 @@ def test_table_column_counts_match_controller():
     tables = {w.get("name"): len(w.findall("column"))
               for w in root.iter("widget") if w.get("class") == "QTableWidget"}
     assert tables == {"compareTable": 4, "historyTable": 7, "logTable": 4}
-
-
-@pytest.mark.parametrize("path", QSS_FILES, ids=lambda p: p.name)
-def test_qss_is_balanced_and_targets_exist(path):
-    text = path.read_text(encoding="utf-8")
-    assert text.count("{") == text.count("}") > 20
-    selectors = set(re.findall(r"(?<=[A-Za-z])#([A-Za-z_]\w*)", text))
-    assert selectors and selectors <= widget_names(), selectors - widget_names()
-
-
-def test_both_themes_exist_and_define_same_selectors():
-    assert [p.name for p in QSS_FILES] == ["dark.qss", "light.qss"]
-    pattern = re.compile(r"^([^\n{}]+)\{", re.M)
-    light, dark = (set(s.strip() for s in pattern.findall(p.read_text(encoding="utf-8")))
-                   for p in (QSS_FILES[1], QSS_FILES[0]))
-    assert light == dark
 
 
 UI_CHILDREN = {"class", "widget", "resources", "connections", "customwidgets",
@@ -145,18 +121,3 @@ def validate(root):
 
 def test_ui_structure_follows_qt_designer_format():
     assert validate(ui_tree()) == []
-
-
-def test_validator_catches_known_mistakes():
-    root = ui_tree()
-    layout = next(el for el in root.iter("layout") if el.get("stretch"))
-    layout.append(ET.Element("layoutstretch"))
-    assert any("layoutstretch" in e for e in validate(root))
-
-    root = ui_tree()
-    window = next(el for el in root.iter("widget") if el.get("class") == "QMainWindow")
-    action = window.find("action")
-    window.remove(action)
-    root.append(action)
-    errors = validate(root)
-    assert any("action" in e for e in errors)

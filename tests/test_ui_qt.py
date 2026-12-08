@@ -103,11 +103,3 @@ def test_constructor_creates_function():
     assert ui.ctorName.text() == ""
     ui.searchEdit.setText("двойное")
     assert ui.functionList.count() == 1
-
-
-def test_theme_toggle_is_saved():
-    controller = make_controller()
-    controller.ui.actionDarkTheme.setChecked(True)
-    assert controller.service.get_theme() == "dark"
-    controller.ui.actionDarkTheme.setChecked(False)
-    assert controller.service.get_theme() == "light"
