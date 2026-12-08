@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Практическое применение примитивно рекурсивных функций</title>
+  <style>
+    :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#e8edf7;background:#101522;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#1d3152 0,transparent 34%),#101522;min-height:100vh}
+    header{padding:28px max(22px,calc((100% - 1120px)/2));border-bottom:1px solid #293449;background:#111a2acc}
+    h1{font-size:25px;line-height:1.35;margin:0}.subtitle{color:#b6c3d8;font-size:15px;margin-top:8px}
+    main{max-width:1120px;margin:34px auto;padding:0 22px 50px}.intro{margin-bottom:24px}.intro h2{font-size:28px;margin:0 0 8px}.intro p{color:#9ba9c0;margin:0;line-height:1.55}
+    .grid{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.4fr);gap:20px}.panel{background:#171f30;border:1px solid #2a354a;border-radius:18px;padding:22px;box-shadow:0 14px 40px #0002}.panel h3{margin:0 0 18px;font-size:17px}
+    label{display:block;color:#aab7ca;font-size:13px;margin:15px 0 7px}select,input{width:100%;border:1px solid #35435c;background:#101827;color:#eef3fb;padding:12px 13px;border-radius:10px;font:inherit;outline:none}select:focus,input:focus{border-color:#6da8ff}
+    .hint{font-size:12px;color:#8190a8;margin-top:7px}.primary,.secondary,.danger{border:0;border-radius:10px;padding:11px 15px;font:600 13px inherit;cursor:pointer}.primary{background:#639cf1;color:#071427;width:100%;margin-top:20px}.secondary{background:#263750;color:#cfe0fb}.danger{background:#492b39;color:#ffb8c5;padding:7px 10px}.primary:hover{background:#82b2ff}
+    .result{display:none;margin-top:17px;padding:16px;border:1px solid #315c50;background:#142b29;border-radius:12px}.result strong{display:block;font-size:30px;color:#8ee0b6;margin:4px 0}.result small{color:#a6c8bd}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.toolbar h3{margin:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#8798b2;font-weight:500;padding:11px 9px;border-bottom:1px solid #344057}td{padding:13px 9px;border-bottom:1px solid #293449;color:#dce5f2}tbody tr:last-child td{border-bottom:0}.empty{text-align:center;color:#8291a8;padding:28px}.tag{display:inline-block;background:#253750;color:#a9caff;padding:4px 7px;border-radius:6px;font-size:11px;margin:2px}.notice{margin-top:14px;color:#8291a8;font-size:12px}.error{display:none;color:#ffb8c5;background:#38232e;border:1px solid #704054;padding:11px;border-radius:9px;margin-top:12px}
+    @media(max-width:760px){header{padding:20px}.grid{grid-template-columns:1fr}main{margin-top:24px}.intro h2{font-size:24px}}
+  </style>
+</head>
+<body>
+<header><h1>Практическое применение примитивно рекурсивных функций</h1><div class="subtitle">Выберите функцию, задайте натуральные аргументы и выполните вычисление.</div></header>
+<main>
+  <div class="grid">
+    <section class="panel">
+      <h3>Новое вычисление</h3>
+      <label for="function">Примитивно рекурсивная функция</label><select id="function"><option value="">Загрузка библиотеки…</option></select>
+      <div class="hint" id="description">Выберите функцию из библиотеки.</div>
+      <label for="args">Аргументы</label><input id="args" placeholder="Например: 5, 3" inputmode="numeric">
+      <div class="hint" id="arity">Введите натуральные числа через запятую или пробел.</div>
+      <label for="model">Модель вычисления</label><select id="model"><option>ПРФ</option><option>URM</option><option>Тьюринг</option><option>Пост</option></select>
+      <button class="primary" id="calculate">Вычислить функцию</button>
+      <div class="error" id="error"></div>
+      <div class="result" id="result"><small>Результат вычисления</small><strong id="result-value">—</strong><small id="result-meta"></small></div>
+    </section>
+    <section class="panel">
+      <div class="toolbar"><h3>История вычислений</h3><button class="secondary" id="refresh">Обновить</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Функция</th><th>Аргументы</th><th>Результат</th><th>Модель</th><th>Время</th><th>Шаги</th><th></th></tr></thead><tbody id="history"><tr><td colspan="7" class="empty">Загрузка истории…</td></tr></tbody></table></div>
+      <div class="notice">История общая для веб-версии и настольного приложения. Удаление записи не удаляет саму функцию.</div>
+    </section>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let functions=[];
+async function request(url,options={}){const response=await fetch(url,{headers:{'Content-Type':'application/json'},...options});const data=await response.json().catch(()=>({detail:'Ошибка ответа сервера'}));if(!response.ok)throw new Error(data.detail||'Ошибка запроса');return data}
+function showError(message){$('error').textContent=message;$('error').style.display='block'}function hideError(){$('error').style.display='none'}
+async function loadFunctions(){functions=await request('/api/functions');$('function').innerHTML=functions.map(f=>`<option value="${f.id}">${escapeHtml(f.name)} (${f.arity})</option>`).join('');updateFunctionInfo()}
+function updateFunctionInfo(){const f=functions.find(x=>x.id===Number($('function').value));$('description').textContent=f?f.description||'Описание отсутствует':'';$('arity').textContent=f?`Количество аргументов: ${f.arity}. Метки: ${f.tags.join(', ')}`:'';if(f){$('model').innerHTML=f.models.map(m=>`<option>${escapeHtml(m)}</option>`).join('')}}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadHistory(){const rows=await request('/api/history?limit=100');$('history').innerHTML=rows.length?rows.map(r=>`<tr><td>${escapeHtml(r.function_name)}</td><td>${escapeHtml(r.args.join(', '))}</td><td><b>${r.result}</b></td><td>${escapeHtml(r.model)}</td><td>${(r.execution_time*1000).toFixed(2)} мс</td><td>${r.steps}</td><td><button class="danger" data-delete="${r.id}" title="Удалить запись">Удалить</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">История пока пуста</td></tr>'}
+$('function').addEventListener('change',updateFunctionInfo);$('refresh').addEventListener('click',()=>loadHistory().catch(e=>showError(e.message)));
+$('calculate').addEventListener('click',async()=>{hideError();$('result').style.display='none';const args=$('args').value.trim().split(/[\s,;]+/).filter(Boolean).map(Number);if(args.some(x=>!Number.isSafeInteger(x)||x<0)){showError('Аргументы должны быть неотрицательными целыми числами.');return}try{const data=await request('/api/calculate',{method:'POST',body:JSON.stringify({function_id:Number($('function').value),args,model:$('model').value})});$('result-value').textContent=data.result;$('result-meta').textContent=`${data.steps.toLocaleString('ru-RU')} шагов · ${(data.seconds*1000).toFixed(2)} мс · ${data.model}`;$('result').style.display='block';await loadHistory()}catch(e){showError(e.message)}});
+$('history').addEventListener('click',async event=>{const button=event.target.closest('[data-delete]');if(!button)return;try{await request(`/api/history/${button.dataset.delete}`,{method:'DELETE'});await loadHistory()}catch(e){showError(e.message)}});
+(async()=>{try{await request('/api/health');await loadFunctions();await loadHistory()}catch(e){showError(e.message)}})();
+</script>
+</body>
+</html>

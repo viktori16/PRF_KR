@@ -1,0 +1,55 @@
+name: kyrsovaya
+
+x-prf: &prf
+  build: .
+  image: kyrsovaya:latest
+
+services:
+  # Тесты в контейнере: docker compose run --rm tests
+  tests:
+    <<: *prf
+    command: ["pytest", "-q"]
+    environment:
+      QT_QPA_PLATFORM: offscreen
+
+  # Консольный режим с общей БД: docker compose run --rm cli run add 4 3
+  cli:
+    <<: *prf
+    entrypoint: ["python", "-m", "prf.cli"]
+    command: ["list"]
+    volumes:
+      - ./data:/data
+
+  # Веб-интерфейс и REST API: http://localhost:8000
+  web:
+    <<: *prf
+    command: ["uvicorn", "prf.web.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      PRF_DB_PATH: /data/prf.db
+      PRF_LOG_DIR: /data/logs
+    ports:
+      - "${PRF_WEB_PORT:-8000}:8000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Графическое окно через X-сервер: docker compose run --rm app
+  app:
+    <<: *prf
+    command: ["python", "run.py"]
+    environment:
+      DISPLAY: ${DISPLAY:-host.docker.internal:0.0}
+      QT_QPA_PLATFORM: xcb
+      QT_X11_NO_MITSHM: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      PRF_DB_PATH: /data/prf.db
+      PRF_LOG_DIR: /data/logs
+    volumes:
+      - ./data:/data
+

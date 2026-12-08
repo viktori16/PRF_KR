@@ -1,0 +1,627 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1120</width>
+    <height>740</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Курсовая — примитивно рекурсивные функции</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="mainLayout">
+    <item>
+     <widget class="QTabWidget" name="tabs">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="libraryTab">
+       <attribute name="title">
+        <string>Библиотека</string>
+       </attribute>
+       <layout class="QHBoxLayout" name="libraryLayout" stretch="2,3">
+        <item>
+         <layout class="QVBoxLayout" name="libraryLeft">
+          <item>
+           <widget class="QLineEdit" name="searchEdit">
+            <property name="placeholderText">
+             <string>Поиск по имени и описанию…</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="tagCombo" />
+          </item>
+          <item>
+           <widget class="QListWidget" name="functionList" />
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="libraryButtons">
+            <item>
+             <widget class="QPushButton" name="deleteButton">
+              <property name="text">
+               <string>Удалить</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="restoreButton">
+              <property name="text">
+               <string>Восстановить последнюю удалённую</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="purgeButton">
+              <property name="text">
+               <string>Очистить корзину</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="libraryRight">
+          <item>
+           <widget class="QLabel" name="nameLabel">
+            <property name="text">
+             <string>Выберите функцию</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="tagsLabel">
+            <property name="text">
+             <string />
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPlainTextEdit" name="descriptionView">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="constructorTab">
+       <attribute name="title">
+        <string>Конструктор</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="constructorLayout">
+        <item>
+         <widget class="QGroupBox" name="ctorGroup">
+          <property name="title">
+           <string>Новая функция из имеющихся</string>
+          </property>
+          <layout class="QFormLayout" name="ctorForm">
+           <item row="0" column="0">
+            <widget class="QLabel" name="ctorKindLabel">
+             <property name="text">
+              <string>Оператор</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QComboBox" name="ctorKind">
+             <item>
+              <property name="text">
+               <string>Суперпозиция h(g1, …, gk)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Примитивная рекурсия Pr[g, h]</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Минимизация μ[f]</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="ctorFirstLabel">
+             <property name="text">
+              <string>Внешняя функция h</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QComboBox" name="ctorFirst" />
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="ctorSecondLabel">
+             <property name="text">
+              <string>Шаг h</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QComboBox" name="ctorSecond" />
+           </item>
+           <item row="3" column="0">
+            <widget class="QLabel" name="ctorInnerLabel">
+             <property name="text">
+              <string>Внутренние функции g1…gk</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="1">
+            <widget class="QLineEdit" name="ctorInner">
+             <property name="placeholderText">
+              <string>через запятую, например: I_2^1, I_2^1</string>
+             </property>
+            </widget>
+           </item>
+           <item row="4" column="0">
+            <widget class="QLabel" name="ctorNameLabel">
+             <property name="text">
+              <string>Имя новой функции</string>
+             </property>
+            </widget>
+           </item>
+           <item row="4" column="1">
+            <widget class="QLineEdit" name="ctorName">
+             <property name="placeholderText">
+              <string>например: double</string>
+             </property>
+            </widget>
+           </item>
+           <item row="5" column="0">
+            <widget class="QLabel" name="ctorDescriptionLabel">
+             <property name="text">
+              <string>Описание</string>
+             </property>
+            </widget>
+           </item>
+           <item row="5" column="1">
+            <widget class="QLineEdit" name="ctorDescription">
+             <property name="placeholderText">
+              <string />
+             </property>
+            </widget>
+           </item>
+           <item row="6" column="0">
+            <widget class="QLabel" name="ctorTagsLabel">
+             <property name="text">
+              <string>Метки</string>
+             </property>
+            </widget>
+           </item>
+           <item row="6" column="1">
+            <widget class="QLineEdit" name="ctorTags">
+             <property name="placeholderText">
+              <string>через запятую</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="ctorPreview">
+          <property name="text">
+           <string />
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="createButton">
+          <property name="text">
+           <string>Сохранить в библиотеку</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="constructorSpacer">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="computeTab">
+       <attribute name="title">
+        <string>Вычисление</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="computeLayout">
+        <item>
+         <layout class="QHBoxLayout" name="computeControls">
+          <item>
+           <widget class="QLabel" name="computeFunctionLabel">
+            <property name="text">
+             <string>Функция</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="computeFunction" />
+          </item>
+          <item>
+           <widget class="QLabel" name="argsLabel">
+            <property name="text">
+             <string>Аргументы</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="argsEdit">
+            <property name="placeholderText">
+             <string>например: 3 4</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="modelLabel">
+            <property name="text">
+             <string>Модель</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="modelCombo" />
+          </item>
+          <item>
+           <widget class="QPushButton" name="runButton">
+            <property name="text">
+             <string>Вычислить</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="compareButton">
+            <property name="text">
+             <string>Сравнить модели</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="arityLabel">
+          <property name="text">
+           <string>Арность: —</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QFrame" name="resultFrame">
+          <property name="frameShape">
+           <enum>QFrame::StyledPanel</enum>
+          </property>
+          <layout class="QVBoxLayout" name="resultLayout" stretch="0,1,3">
+           <item>
+            <widget class="QLabel" name="resultLabel">
+             <property name="text">
+              <string>Результат появится здесь</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="compareTable">
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectRows</enum>
+             </property>
+             <property name="editTriggers">
+              <set>QAbstractItemView::NoEditTriggers</set>
+             </property>
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="showGrid">
+              <bool>false</bool>
+             </property>
+             <attribute name="horizontalHeaderStretchLastSection">
+              <bool>true</bool>
+             </attribute>
+             <attribute name="verticalHeaderVisible">
+              <bool>false</bool>
+             </attribute>
+             <column>
+              <property name="text">
+               <string>Модель</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Результат</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Шаги</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
+               <string>Время</string>
+              </property>
+             </column>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="traceRow" stretch="3,2">
+             <item>
+              <widget class="QListWidget" name="traceList" />
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="traceRight">
+               <item>
+                <widget class="QLabel" name="tapeCaption">
+                 <property name="text">
+                  <string>Лента / регистры</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="tapeLabel">
+                 <property name="text">
+                  <string />
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <layout class="QHBoxLayout" name="playbackControls">
+                 <item>
+                  <widget class="QPushButton" name="playButton">
+                   <property name="text">
+                    <string>▶ Воспроизвести</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLabel" name="speedLabel">
+                   <property name="text">
+                    <string>Скорость</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QSlider" name="speedSlider">
+                   <property name="minimum">
+                    <number>1</number>
+                   </property>
+                   <property name="maximum">
+                    <number>10</number>
+                   </property>
+                   <property name="value">
+                    <number>3</number>
+                   </property>
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="historyTab">
+       <attribute name="title">
+        <string>История</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="historyLayout">
+        <item>
+         <widget class="QTableWidget" name="historyTable">
+          <property name="selectionBehavior">
+           <enum>QAbstractItemView::SelectRows</enum>
+          </property>
+          <property name="editTriggers">
+           <set>QAbstractItemView::NoEditTriggers</set>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
+          </property>
+          <property name="showGrid">
+           <bool>false</bool>
+          </property>
+          <attribute name="horizontalHeaderStretchLastSection">
+           <bool>true</bool>
+          </attribute>
+          <attribute name="verticalHeaderVisible">
+           <bool>false</bool>
+          </attribute>
+          <column>
+           <property name="text">
+            <string>Время (UTC)</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Функция</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Модель</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Аргументы</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Результат</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Шаги</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Время работы</string>
+           </property>
+          </column>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="historyButtons">
+          <item>
+           <widget class="QPushButton" name="clearHistoryButton">
+            <property name="text">
+             <string>Очистить историю</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="logTab">
+       <attribute name="title">
+        <string>Журнал</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="logLayout">
+        <item>
+         <layout class="QHBoxLayout" name="logControls">
+          <item>
+           <widget class="QLabel" name="logLevelLabel">
+            <property name="text">
+             <string>Уровень</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="logLevelCombo">
+            <item>
+             <property name="text">
+              <string>Все</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>INFO</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>WARNING</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>ERROR</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="clearLogButton">
+            <property name="text">
+             <string>Очистить журнал</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="logTable">
+          <property name="selectionBehavior">
+           <enum>QAbstractItemView::SelectRows</enum>
+          </property>
+          <property name="editTriggers">
+           <set>QAbstractItemView::NoEditTriggers</set>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
+          </property>
+          <property name="showGrid">
+           <bool>false</bool>
+          </property>
+          <attribute name="horizontalHeaderStretchLastSection">
+           <bool>true</bool>
+          </attribute>
+          <attribute name="verticalHeaderVisible">
+           <bool>false</bool>
+          </attribute>
+          <column>
+           <property name="text">
+            <string>Время (UTC)</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Уровень</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Источник</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Сообщение</string>
+           </property>
+          </column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <widget class="QMenu" name="menuView">
+    <property name="title">
+     <string>Вид</string>
+    </property>
+    <addaction name="actionDarkTheme" />
+   </widget>
+  </widget>
+  <widget class="QStatusBar" name="statusbar" />
+  <action name="actionDarkTheme">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Тёмная тема</string>
+   </property>
+  </action>
+ </widget>
+ <resources />
+ <connections />
+</ui>

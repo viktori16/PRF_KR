@@ -1,0 +1,13 @@
+# Дополнение для Windows 11 + WSL2 (WSLg): окно без отдельного X-сервера.
+# Запускать из терминала WSL:
+#   docker compose -f docker-compose.yml -f docker-compose.wslg.yml run --rm app
+services:
+  app:
+    environment:
+      DISPLAY: ":0"
+      WAYLAND_DISPLAY: wayland-0
+      XDG_RUNTIME_DIR: /mnt/wslg/runtime-dir
+      QT_QPA_PLATFORM: xcb
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg:/mnt/wslg
